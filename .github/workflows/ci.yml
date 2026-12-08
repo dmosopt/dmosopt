@@ -115,3 +115,13 @@ jobs:
         timeout-minutes: 10
         run: |
           mpirun --oversubscribe -n 4 python tests/mpi/test_mpi_time_limit.py
+
+      - name: Run MPI worker-group test
+        # One controller and two worker groups of two processes, with each
+        # way a group can return its results to the controller.
+        timeout-minutes: 10
+        run: |
+          mpirun --oversubscribe -n 5 python tests/mpi/test_mpi_worker_groups.py \
+            --nprocs-per-worker 2 --collective-mode gather
+          mpirun --oversubscribe -n 5 python tests/mpi/test_mpi_worker_groups.py \
+            --nprocs-per-worker 2 --collective-mode sendrecv
