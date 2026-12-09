@@ -9,6 +9,20 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.decomposition import PCA
 from sklearn.model_selection import GridSearchCV
+from sklearn.utils.fixes import parse_version
+import sklearn
+
+
+def l1_logistic_regression(**kwargs):
+    """Construct an L1-penalized logistic regression classifier.
+
+    Starting with scikit-learn 1.8, the penalty type is selected by
+    l1_ratio alone (1.0 being a pure L1 penalty), and the penalty
+    argument is deprecated. Earlier releases select it by penalty.
+    """
+    if parse_version(sklearn.__version__).release >= (1, 8):
+        return LogisticRegression(l1_ratio=1.0, solver="saga", **kwargs)
+    return LogisticRegression(penalty="l1", solver="saga", **kwargs)
 
 
 class LogisticFeasibilityModel(object):
@@ -25,7 +39,7 @@ class LogisticFeasibilityModel(object):
                 ppl = make_pipeline(
                     pca,
                     scaler,
-                    LogisticRegression(tol=0.01, penalty="l1", solver="saga"),
+                    l1_logistic_regression(tol=0.01),
                 )
                 param_grid = {
                     "pca__n_components": range(1, X.shape[1]),
