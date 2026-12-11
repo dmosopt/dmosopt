@@ -286,7 +286,7 @@ def sortMO(x, y):
 
 
 def normalize(front, extreme):
-    """Rescale and normalize first non-dominated front:
+    r"""Rescale and normalize first non-dominated front:
 
     f^{i}_{norm}(S) = [ f_i(S) - z^{min}_{i} ] / a_{i} \forall S \in F1
 
